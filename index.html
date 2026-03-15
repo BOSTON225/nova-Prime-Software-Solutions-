@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة Nova Prime | ساهر</title>
+    <style>
+        :root { --purple: #bc13fe; --blue: #00e5ff; }
+        body {
+            margin: 0; background: #020202; color: white;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; overflow: hidden;
+        }
+
+        /* الشريط العريض المائل المميز - براند ساهر */
+        .big-stripe {
+            position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: repeating-linear-gradient(-45deg, transparent, transparent 150px, rgba(188, 19, 254, 0.08) 150px, rgba(188, 19, 254, 0.08) 300px);
+            z-index: -1; transform: rotate(10deg);
+        }
+
+        .login-card {
+            background: rgba(10, 10, 10, 0.95);
+            border: 2px solid var(--purple);
+            padding: 40px; border-radius: 25px;
+            box-shadow: 0 0 40px rgba(188, 19, 254, 0.3);
+            width: 360px; text-align: center; backdrop-filter: blur(15px);
+        }
+
+        .logo { font-size: 3.5rem; font-weight: bold; text-shadow: 0 0 20px var(--purple); margin-bottom: 5px; }
+        h2 { color: var(--blue); margin-bottom: 20px; font-size: 1.4rem; }
+
+        #statusArea { display: none; margin-top: 20px; }
+        .loading-text { font-size: 1.1rem; color: #fff; margin-bottom: 15px; }
+        
+        /* زرار إنشاء حساب اللي تحت جاري الإنشاء */
+        .new-account-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: transparent;
+            border: 1px dashed var(--blue);
+            color: var(--blue);
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .new-account-btn:hover { background: rgba(0, 229, 255, 0.1); border-style: solid; }
+
+        input {
+            width: 100%; padding: 14px; margin: 8px 0;
+            background: #151515; border: 1px solid #333;
+            border-radius: 10px; color: white; outline: none; box-sizing: border-box;
+        }
+
+        .btn-main {
+            width: 100%; padding: 15px;
+            background: linear-gradient(45deg, var(--purple), #8a0cc5);
+            border: none; border-radius: 10px;
+            color: white; font-weight: bold; font-size: 1.1rem;
+            cursor: pointer; margin-top: 15px;
+        }
+
+        .footer { margin-top: 30px; font-size: 0.7rem; color: #444; border-top: 1px solid #222; padding-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="big-stripe"></div>
+
+    <div class="login-card">
+        <div class="logo">NP</div>
+        
+        <div id="statusArea">
+            <div class="loading-text" id="welcomeMsg">جاري التحقق...</div>
+            <p style="color: var(--purple); font-size: 0.8rem;">جاري إنشاء جلسة الدخول الآن</p>
+            <br>
+            <a href="#" id="createNew" class="new-account-btn">إنشاء حساب جديد</a>
+        </div>
+
+        <div id="formArea">
+            <h2 id="formTitle">إنشاء حساب جديد</h2>
+            <form id="regForm">
+                <input type="text" id="regName" placeholder="اسم المستخدم" required>
+                <input type="email" id="regEmail" placeholder="البريد الإلكتروني" required>
+                <input type="password" id="regPass" placeholder="كلمة المرور" required>
+                <button type="submit" class="btn-main">دخول المنصة</button>
+            </form>
+        </div>
+
+        <div class="footer">جميع الحقوق محفوظة لشركة <b>Nova Prime</b> 2026<br>إشراف: المدير التنفيذي ساهر</div>
+    </div>
+
+    <script>
+        const formArea = document.getElementById('formArea');
+        const statusArea = document.getElementById('statusArea');
+        const welcomeMsg = document.getElementById('welcomeMsg');
+        const createNew = document.getElementById('createNew');
+
+        // وظيفة التحقق من الحساب
+        function checkUser() {
+            const savedUser = localStorage.getItem('novaPrimeUser');
+            if (savedUser) {
+                const userData = JSON.parse(savedUser);
+                formArea.style.display = "none";
+                statusArea.style.display = "block";
+                welcomeMsg.innerText = "أهلاً بك يا " + userData.name;
+
+                // تحويل للمتجر بعد 3 ثواني
+                setTimeout(() => {
+                    // لو المستخدم مداسش على "إنشاء حساب جديد" يحوله
+                    if (statusArea.style.display !== "none") {
+                        window.location.href = "https://boston225.github.io/stor/"; 
+                    }
+                }, 3000);
+            } else {
+                formArea.style.display = "block";
+                statusArea.style.display = "none";
+            }
+        }
+
+        // لو داس على إنشاء حساب جديد، نمسح القديم ونفتح الفورمة
+        createNew.addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('novaPrimeUser'); // نمسح الحساب القديم
+            checkUser(); // نرجع نظهر الفورمة
+        });
+
+        // حفظ الحساب الجديد
+        document.getElementById('regForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const userData = {
+                name: document.getElementById('regName').value,
+                email: document.getElementById('regEmail').value
+            };
+            localStorage.setItem('novaPrimeUser', JSON.stringify(userData));
+            checkUser();
+        });
+
+        window.onload = checkUser;
+    </script>
+</body>
+</html>
